@@ -1,11 +1,11 @@
 id = "bakaxh.shader-languages"
 name = "Shader Languages"
-version = "0.1.0"
+version = "1.0.0"
 description = "GLSL, HLSL and WGSL support for OpenIDEA: syntax highlighting, structure view, folding, completion, hover, diagnostics and templates."
 authors = ["kyoori小狐"]
-homepage = "https://github.com/bakaxh/Shader-Languages"
+homepage = "https://github.com/bakaxh/shader-languages-openidea"
 license = "MIT"
-change-notes = "0.1.0 - first release: GLSL/HLSL/WGSL file detection, syntax highlighting, structure view, folding, completion, hover, diagnostics and shader templates."
+change-notes = "1.0.0 - first release: GLSL/HLSL/WGSL file detection, syntax highlighting, structure view, folding, completion, hover, diagnostics and shader templates."
 categories = ["languages"]
 engines.openidea = "^1.3"
 wasm = "dist/plugin.wasm"
