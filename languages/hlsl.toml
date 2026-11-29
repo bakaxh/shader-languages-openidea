@@ -5,3 +5,8 @@ line-comment = "//"
 block-comment = ["/*", "*/"]
 indent = { tab-size = 4, insert-spaces = true }
 ui-mode = "C"
+
+[[language-servers]]
+name = "hlsl-lsp"
+command = "hlsl-lsp"
+install-hint = "Install hlsl-lsp from https://github.com/KStocky/HLSL-LSP/releases (requires DXC) and put it on PATH"

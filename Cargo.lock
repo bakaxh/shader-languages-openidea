@@ -106,7 +106,7 @@ dependencies = [
 
 [[package]]
 name = "openidea-shader-languages"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "openidea-plugin",
 ]

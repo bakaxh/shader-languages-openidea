@@ -5,3 +5,8 @@ line-comment = "//"
 block-comment = ["/*", "*/"]
 indent = { tab-size = 4, insert-spaces = true }
 ui-mode = "C"
+
+[[language-servers]]
+name = "wgsl-analyzer"
+command = "wgsl-analyzer"
+install-hint = "cargo install --git https://github.com/wgsl-analyzer/wgsl-analyzer wgsl-analyzer"

@@ -14,6 +14,7 @@
 - **定义跳转**：当前文件内的符号跳转
 - **诊断**：括号不匹配、未闭合括号、未闭合块注释和字符串
 - **文件模板**：GLSL 顶点/片元、HLSL 顶点/像素、WGSL 着色器模块
+- **语言服务器**：可选接入 `glsl_analyzer`（GLSL）、`hlsl-lsp`（HLSL）、`wgsl-analyzer`（WGSL），需在 IDE 中批准对应的 `process:` 权限
 
 ## 构建与安装
 
@@ -54,4 +55,4 @@ ShaderLanguages/
 
 ## 说明
 
-OpenIDEA 插件 API 目前处于 preview 阶段。本插件仅使用 `syntax`、`providers`、`hover` 和 `diagnostics` 导出，不需要额外 capabilities，也不启动外部语言服务器。
+OpenIDEA 插件 API 目前处于 preview 阶段。插件本身仅使用 `syntax`、`providers`、`hover` 和 `diagnostics` 导出。语言服务器是外部程序，IDE 会在启动前请求高风险 `process:` 权限；拒绝授权后，内置功能仍可正常使用。

@@ -14,6 +14,7 @@
 - **정의로 이동**: 현재 파일 내 심볼로 이동
 - **진단**: 괄호 불일치, 닫히지 않은 괄호, 닫히지 않은 블록 주석과 문자열
 - **파일 템플릿**: GLSL 정점 / 조각, HLSL 정점 / 픽셀, WGSL 셰이더 모듈
+- **언어 서버**: `glsl_analyzer`(GLSL), `hlsl-lsp`(HLSL), `wgsl-analyzer`(WGSL) 선택적 연동; 해당 `process:` 권한 승인 필요
 
 ## 빌드 및 설치
 
@@ -54,4 +55,4 @@ ShaderLanguages/
 
 ## 참고
 
-OpenIDEA 플러그인 API는 현재 preview 단계입니다. 이 플러그인은 `syntax`, `providers`, `hover`, `diagnostics` 내보내기만 사용하며, 추가 capabilities가 필요 없고 외부 언어 서버도 실행하지 않습니다.
+OpenIDEA 플러그인 API는 현재 preview 단계입니다. 플러그인 자체는 `syntax`, `providers`, `hover`, `diagnostics` 내보내기만 사용합니다. 언어 서버는 외부 프로그램이므로 시작 전에 고위험 `process:` 권한이 요청되며, 거부해도 기본 제공 기능은 그대로 동작합니다.

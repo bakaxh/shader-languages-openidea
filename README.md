@@ -14,6 +14,7 @@ GLSL, HLSL and WGSL language support plugin for [OpenIDEA](https://github.com/l0
 - **Go to definition**: jump to symbols in the current file
 - **Diagnostics**: unmatched or unclosed parentheses, unterminated block comments and strings
 - **File templates**: GLSL vertex / fragment, HLSL vertex / pixel and WGSL shader module
+- **Language servers**: optional LSP integration via `glsl_analyzer` (GLSL), `hlsl-lsp` (HLSL) and `wgsl-analyzer` (WGSL); each needs its `process:` permission granted
 
 ## Build and install
 
@@ -54,4 +55,4 @@ ShaderLanguages/
 
 ## Notes
 
-The OpenIDEA plugin API is currently in preview. This plugin only uses the `syntax`, `providers`, `hover` and `diagnostics` exports, requires no extra capabilities and does not start an external language server.
+The OpenIDEA plugin API is currently in preview. The plugin itself only uses the `syntax`, `providers`, `hover` and `diagnostics` exports. Language servers are external programs: OpenIDEA asks for a high-risk `process:` permission before starting one, and refusing it keeps all built-in providers working.

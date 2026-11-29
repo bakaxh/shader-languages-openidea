@@ -14,6 +14,7 @@
 - **定義へジャンプ**：現在のファイル内のシンボルへ移動
 - **診断**：括弧の不一致、閉じられていない括弧、閉じられていないブロックコメントと文字列
 - **ファイルテンプレート**：GLSL 頂点 / フラグメント、HLSL 頂点 / ピクセル、WGSL シェーダーモジュール
+- **言語サーバー**：`glsl_analyzer`（GLSL）、`hlsl-lsp`（HLSL）、`wgsl-analyzer`（WGSL）の任意接続。起動には対応する `process:` 権限の許可が必要
 
 ## ビルドとインストール
 
@@ -54,4 +55,4 @@ ShaderLanguages/
 
 ## 注意
 
-OpenIDEA のプラグイン API は現在 preview 段階です。本プラグインは `syntax`、`providers`、`hover`、`diagnostics` のエクスポートのみを使用し、追加の capabilities は不要で、外部の言語サーバーも起動しません。
+OpenIDEA のプラグイン API は現在 preview 段階です。プラグイン本体は `syntax`、`providers`、`hover`、`diagnostics` のエクスポートのみを使用します。言語サーバーは外部プログラムのため、起動前に高リスクの `process:` 権限が求められます。拒否しても組み込み機能はそのまま利用できます。
