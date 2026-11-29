@@ -1,0 +1,19 @@
+[package]
+name = "openidea-shader-languages"
+version = "0.1.0"
+edition = "2024"
+description = "GLSL, HLSL and WGSL language support for OpenIDEA"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", branch = "main" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"

@@ -1,0 +1,25 @@
+id = "glsl"
+name = "GLSL"
+extensions = [
+    "glsl",
+    "vert",
+    "frag",
+    "geom",
+    "tesc",
+    "tese",
+    "comp",
+    "rgen",
+    "rint",
+    "rahit",
+    "rchit",
+    "rmiss",
+    "rcall",
+    "task",
+    "mesh",
+    "glslv",
+    "glslf",
+]
+line-comment = "//"
+block-comment = ["/*", "*/"]
+indent = { tab-size = 4, insert-spaces = true }
+ui-mode = "C"
