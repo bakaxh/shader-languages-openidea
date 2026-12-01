@@ -67,6 +67,15 @@ fn binary_path(exe: &str) -> Result<String, Error> {
     Ok(format!("{dir}/{exe}"))
 }
 
+/// Whether a binary written through `fs.write_bytes` can actually be started.
+///
+/// The host writes private plugin files owner-only (`0600`) on Unix, and the
+/// plugin API has no chmod, so on Linux the bytes land without an executable
+/// bit and the server cannot run. Windows ignores the executable bit.
+fn written_binary_is_executable(platform: &str) -> bool {
+    !platform.starts_with("linux")
+}
+
 fn notify_install_failed(reason: &str) -> Result<(), Error> {
     host::notify_with_actions(
         NotificationLevel::Warning,
@@ -157,6 +166,25 @@ fn install_from_release(platform: &str) -> Result<Option<String>, Error> {
         return Ok(Some(reason));
     }
 
+    if !written_binary_is_executable(platform) {
+        // The download succeeded but the host cannot give it an executable bit,
+        // so the IDE cannot start it. Say so instead of reporting "installed".
+        let reason = format!(
+            "Downloaded {exe} to:\n{path}\n\nOn Linux the plugin API can only write files owner-only (0600) with no executable bit, so this copy cannot be started. Move it somewhere you can run it:\n  install -m 755 \"{path}\" ~/.cargo/bin/{exe}\n\nThen set ~/.cargo/bin/{exe} as the executable for the shader-language-server entries under Settings › Languages & Frameworks › Language Servers."
+        );
+        set_status("Shader LS: manual step needed", &reason, "install-language-server");
+        let _ = host::notify_with_actions(
+            NotificationLevel::Warning,
+            "Shader language server downloaded but not executable",
+            &reason,
+            &[
+                NotificationAction::new("Copy guide URL", "copy-install-command"),
+                NotificationAction::new("Open guide", "open-install-docs"),
+            ],
+        );
+        return Ok(Some(reason));
+    }
+
     set_status(
         "Shader LS: installed",
         &path,
@@ -175,7 +203,9 @@ fn install_language_server() -> Result<Option<String>, Error> {
     let items = vec![
         PickItem::new("win-x64", "Windows x64").description("x86_64-pc-windows-msvc"),
         PickItem::new("win-arm64", "Windows ARM64").description("aarch64-pc-windows-msvc"),
-        PickItem::new("linux-x64", "Linux x64").description("x86_64-unknown-linux-gnu"),
+        PickItem::new("linux-x64", "Linux x64").description(
+            "x86_64-unknown-linux-gnu — downloads into the plugin directory, which cannot hold an executable; you then move it with `install -m 755`",
+        ),
     ];
     let Some(platform) = host::pick("Select shader-language-server build", &items)? else {
         return Ok(None);
@@ -302,3 +332,31 @@ impl DiagnosticsProvider for ShaderLanguages {
 }
 
 register_plugin!(ShaderLanguages, syntax, providers, hover, diagnostics);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The host writes private plugin files `0600` on Unix with no way to set
+    /// an executable bit, so a Linux download must never be reported as ready.
+    #[test]
+    fn linux_download_is_not_executable() {
+        assert!(!written_binary_is_executable("linux-x64"));
+    }
+
+    #[test]
+    fn windows_download_is_executable() {
+        assert!(written_binary_is_executable("win-x64"));
+        assert!(written_binary_is_executable("win-arm64"));
+    }
+
+    /// Every offered platform must map to a release asset and a binary name.
+    #[test]
+    fn offered_platforms_have_assets() {
+        for platform in ["win-x64", "win-arm64", "linux-x64"] {
+            let (asset, exe) = asset_for(platform).expect("platform has an asset");
+            assert!(asset.ends_with(".zip"), "{platform} asset is a zip");
+            assert!(!exe.is_empty(), "{platform} names a binary");
+        }
+    }
+}

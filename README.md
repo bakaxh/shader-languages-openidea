@@ -47,7 +47,15 @@ bash scripts/install-language-server.sh
 
 The scripts download a prebuilt `shader-language-server` 2.0.0 binary from GitHub Releases and place it on `PATH`; no Rust toolchain is needed.
 
-Inside OpenIDEA, run **Shader Languages: Install Language Server** from Search Everywhere. Pick your platform; the plugin downloads the matching prebuilt binary into its private directory and shows the absolute path. Set that path as the executable for `shader-language-server-glsl`, `shader-language-server-hlsl` and `shader-language-server-wgsl` under **Settings › Languages & Frameworks › Language Servers**, grant `process:shader-language-server`, and reload plugins. A notification offers **Retry install**, **Copy guide URL** and **Open guide** on failure.
+Inside OpenIDEA, run **Shader Languages: Install Language Server** from Search Everywhere. Pick your platform; on Windows the plugin downloads the matching prebuilt binary into its private directory, makes it runnable, and shows the absolute path. Set that path as the executable for `shader-language-server-glsl`, `shader-language-server-hlsl` and `shader-language-server-wgsl` under **Settings › Languages & Frameworks › Language Servers**, grant `process:shader-language-server`, and reload plugins. A notification offers **Retry install**, **Copy guide URL** and **Open guide** on failure.
+
+On Linux, the plugin API can only write files owner-only (`0600`) and offers no way to set an executable bit, so an in-IDE download cannot be started. The command still fetches the binary and tells you where it is, but it reports **manual step needed** rather than claiming success. Move it and finish the setup:
+
+```bash
+install -m 755 "<path shown in the notification>" ~/.cargo/bin/shader-language-server
+```
+
+Then set `~/.cargo/bin/shader-language-server` as the executable in the same settings page. Using `scripts/install-language-server.sh` instead does the download, `chmod` and `--version` check in one step.
 
 Reload the plugin in OpenIDEA under `Settings › Plugins`.
 

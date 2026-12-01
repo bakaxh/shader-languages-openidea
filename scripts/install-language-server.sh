@@ -24,7 +24,7 @@ echo "Downloading $ASSET ..."
 curl -fL "$BASE/$ASSET" -o "$TMP/$ASSET"
 unzip -q "$TMP/$ASSET" -d "$TMP/extract"
 
-SRC="$(find "$TMP/extract" -type f -name "$EXE" | head -n 1)"
+SRC="$(find "$TMP/extract" -type f -name "$EXE" -print -quit)"
 if [ -z "$SRC" ]; then
   echo "$EXE not found in archive" >&2
   exit 1

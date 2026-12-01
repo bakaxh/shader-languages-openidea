@@ -47,7 +47,15 @@ bash scripts/install-language-server.sh
 
 스크립트는 GitHub Releases에서 `shader-language-server` 2.0.0 빌드 바이너리를 다운로드해 `PATH`에 배치합니다. Rust 도구 체인은 필요하지 않습니다.
 
-OpenIDEA에서는 Search Everywhere에서 **Shader Languages: Install Language Server**를 실행한 뒤 플랫폼을 선택합니다. 플러그인은 바이너리를 전용 디렉터리에 다운로드하고 절대 경로를 표시합니다. **Settings › Languages & Frameworks › Language Servers**에서 `shader-language-server-glsl` / `-hlsl` / `-wgsl`의 실행 파일 항목에 해당 경로를 설정하고 `process:shader-language-server` 권한을 승인한 뒤 플러그인을 다시 로드하세요. 실패 시 알림에 **다시 시도**, **가이드 URL 복사**, **가이드 열기** 버튼이 표시됩니다.
+OpenIDEA에서는 Search Everywhere에서 **Shader Languages: Install Language Server**를 실행한 뒤 플랫폼을 선택합니다. Windows에서는 플러그인이 바이너리를 전용 디렉터리에 다운로드하고 실행 가능하게 만든 뒤 절대 경로를 표시합니다. **Settings › Languages & Frameworks › Language Servers**에서 `shader-language-server-glsl` / `-hlsl` / `-wgsl`의 실행 파일 항목에 해당 경로를 설정하고 `process:shader-language-server` 권한을 승인한 뒤 플러그인을 다시 로드하세요. 실패 시 알림에 **다시 시도**, **가이드 URL 복사**, **가이드 열기** 버튼이 표시됩니다.
+
+Linux에서는 플러그인 API가 파일을 소유자 전용(`0600`)으로만 쓸 수 있고 실행 비트를 설정할 방법이 없으므로, IDE 안에서 내려받은 바이너리는 실행할 수 없습니다. 명령은 바이너리를 받아 위치를 알려 주지만, 설치 성공이라고 보고하지 않고 **수동 단계 필요**로 표시합니다. 파일을 옮긴 뒤 설정을 마치세요.
+
+```bash
+install -m 755 "<알림에 표시된 경로>" ~/.cargo/bin/shader-language-server
+```
+
+그다음 같은 설정 페이지에서 `~/.cargo/bin/shader-language-server`를 실행 파일로 지정하세요. `scripts/install-language-server.sh`를 쓰면 다운로드, `chmod`, `--version` 확인을 한 번에 처리합니다.
 
 OpenIDEA의 `Settings › Plugins`에서 플러그인을 다시 로드하세요.
 

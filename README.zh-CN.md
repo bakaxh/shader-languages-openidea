@@ -47,7 +47,15 @@ bash scripts/install-language-server.sh
 
 脚本会从 GitHub Releases 下载 `shader-language-server` 2.0.0 预编译二进制并放到 `PATH` 中，无需 Rust 工具链。
 
-在 OpenIDEA 内可通过 Search Everywhere 执行 **Shader Languages: Install Language Server**。选择平台后，插件会下载对应预编译二进制到私有目录并显示绝对路径；请将该路径填入 **Settings › Languages & Frameworks › Language Servers** 中 `shader-language-server-glsl`、`-hlsl`、`-wgsl` 三项的可执行文件项，批准 `process:shader-language-server` 权限并重载插件。失败时通知栏提供 **重试安装**、**复制说明链接**、**打开说明** 三个按钮。
+在 OpenIDEA 内可通过 Search Everywhere 执行 **Shader Languages: Install Language Server**。选择平台后，Windows 上插件会下载对应预编译二进制到私有目录、使其可运行并显示绝对路径；请将该路径填入 **Settings › Languages & Frameworks › Language Servers** 中 `shader-language-server-glsl`、`-hlsl`、`-wgsl` 三项的可执行文件项，批准 `process:shader-language-server` 权限并重载插件。失败时通知栏提供 **重试安装**、**复制说明链接**、**打开说明** 三个按钮。
+
+在 Linux 上，插件 API 只能以仅所有者可读写（`0600`）的方式写文件，且无法设置可执行位，因此在 IDE 内下载的二进制无法直接启动。命令仍会下载该二进制并告知其位置，但状态显示为 **需要手动步骤**，而不是报告安装成功。请移动它并完成配置：
+
+```bash
+install -m 755 "<通知中显示的路径>" ~/.cargo/bin/shader-language-server
+```
+
+随后在同一设置页将 `~/.cargo/bin/shader-language-server` 设为可执行文件。若改用 `scripts/install-language-server.sh`，则会一步完成下载、`chmod` 与 `--version` 校验。
 
 在 OpenIDEA 的 `Settings › Plugins` 中重载插件。
 

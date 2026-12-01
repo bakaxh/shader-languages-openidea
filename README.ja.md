@@ -47,7 +47,15 @@ bash scripts/install-language-server.sh
 
 スクリプトは GitHub Releases から `shader-language-server` 2.0.0 のビルド済みバイナリをダウンロードし、`PATH` に配置します。Rust ツールチェーンは不要です。
 
-OpenIDEA 内では Search Everywhere から **Shader Languages: Install Language Server** を実行し、プラットフォームを選択します。プラグインはバイナリを専用ディレクトリにダウンロードして絶対パスを表示します。**Settings › Languages & Frameworks › Language Servers** の `shader-language-server-glsl` / `-hlsl` / `-wgsl` の実行ファイルにそのパスを設定し、`process:shader-language-server` を許可してプラグインをリロードしてください。失敗時は通知に **再試行**、**URLをコピー**、**ガイドを開く** が表示されます。
+OpenIDEA 内では Search Everywhere から **Shader Languages: Install Language Server** を実行し、プラットフォームを選択します。Windows ではプラグインがバイナリを専用ディレクトリにダウンロードし、実行可能にして絶対パスを表示します。**Settings › Languages & Frameworks › Language Servers** の `shader-language-server-glsl` / `-hlsl` / `-wgsl` の実行ファイルにそのパスを設定し、`process:shader-language-server` を許可してプラグインをリロードしてください。失敗時は通知に **再試行**、**URLをコピー**、**ガイドを開く** が表示されます。
+
+Linux では、プラグイン API は所有者のみ（`0600`）でしかファイルを書き込めず、実行ビットを設定する方法も提供されないため、IDE 内でダウンロードしたバイナリは起動できません。コマンドはバイナリを取得して場所を通知しますが、インストール成功とは報告せず **手動での手順が必要** と表示します。移動して設定を完了してください。
+
+```bash
+install -m 755 "<通知に表示されたパス>" ~/.cargo/bin/shader-language-server
+```
+
+その後、同じ設定ページで `~/.cargo/bin/shader-language-server` を実行ファイルに指定します。`scripts/install-language-server.sh` を使えば、ダウンロード・`chmod`・`--version` 確認を一度に行えます。
 
 OpenIDEA の `Settings › Plugins` でプラグインをリロードしてください。
 

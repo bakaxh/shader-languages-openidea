@@ -1,13 +1,13 @@
 id = "bakaxh.shader-languages"
 name = "Shader Languages"
-version = "1.2.0"
+version = "1.2.1"
 description = "GLSL, HLSL, WGSL and Metal support for OpenIDEA: syntax highlighting, structure view, folding, completion, hover, diagnostics and templates."
 authors = ["kyoori小狐"]
 homepage = "https://github.com/bakaxh/shader-languages-openidea"
 license = "MIT"
 icon = "icon.svg"
 icon-dark = "icon.svg"
-change-notes = "1.2.0 - dedicated, switchable language servers for GLSL/HLSL/WGSL, Metal support, SVG file icons, and OpenGL semantics for GLSL templates."
+change-notes = "1.2.1 - the Linux language server download no longer reports success when the binary cannot be executed; it now reports the manual step instead. Metal support, dedicated GLSL/HLSL/WGSL language servers, SVG file icons and OpenGL semantics for GLSL templates, as in 1.2.0."
 categories = ["languages"]
 engines.openidea = "^1.3"
 wasm = "dist/plugin.wasm"
