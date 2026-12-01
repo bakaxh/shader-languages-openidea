@@ -2,19 +2,20 @@
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-GLSL, HLSL and WGSL language support plugin for [OpenIDEA](https://github.com/l0ng-ai/openidea).
+GLSL, HLSL, WGSL and Metal language support plugin for [OpenIDEA](https://github.com/l0ng-ai/openidea).
 
 ## Features
 
-- **File detection**: GLSL extensions such as `.glsl` / `.vert` / `.frag` / `.geom` / `.comp`, HLSL extensions such as `.hlsl` / `.hlsli` / `.fx`, and `.wgsl` / `.wgslinc`
+- **File detection**: GLSL extensions such as `.glsl` / `.vert` / `.frag` / `.geom` / `.comp`, HLSL extensions such as `.hlsl` / `.hlsli` / `.fx`, `.wgsl` / `.wgslinc`, and Metal `.metal` / `.msl`
 - **Syntax highlighting**: keywords, types, built-in functions, built-in variables, numbers, strings, comments, doc comments and preprocessor directives
 - **Structure view and folding**: functions, structs, constants and variables; brace folding, multi-line comment folding and directive-line folding
 - **Completion**: language keywords / types / built-in functions, local symbols in the current file, and shader live templates (such as `vmain`, `fmain`, `vsmain`, `psmain`, `vs_main`, `fs_main`, `cbuffer`)
 - **Hover**: quick descriptions of keywords, types and built-in functions
 - **Go to definition**: jump to symbols in the current file
 - **Diagnostics**: unmatched or unclosed parentheses, unterminated block comments and strings
-- **File templates**: GLSL vertex / fragment, HLSL vertex / pixel and WGSL shader module
-- **Language servers**: optional LSP integration via `glsl_analyzer` (GLSL), `hlsl-lsp` (HLSL) and `wgsl-analyzer` (WGSL); each needs its `process:` permission granted
+- **File templates**: GLSL vertex / fragment, HLSL vertex / pixel, WGSL shader module and Metal compute shader
+- **File icons**: SVG icons for GLSL, HLSL, WGSL and Metal source files
+- **Language servers**: a dedicated server per language with OpenIDEA's native switcher; `shader-language-server` can be installed from inside OpenIDEA and stays available as the fallback for GLSL, HLSL and WGSL
 
 ## Build and install
 
@@ -34,7 +35,36 @@ openidea-plugin build
 openidea-plugin link
 ```
 
+### One-click language server install
+
+```powershell
+./scripts/install-language-server.ps1
+```
+
+```bash
+bash scripts/install-language-server.sh
+```
+
+The scripts download a prebuilt `shader-language-server` 2.0.0 binary from GitHub Releases and place it on `PATH`; no Rust toolchain is needed.
+
+Inside OpenIDEA, run **Shader Languages: Install Language Server** from Search Everywhere. Pick your platform; the plugin downloads the matching prebuilt binary into its private directory and shows the absolute path. Set that path as the executable for `shader-language-server-glsl`, `shader-language-server-hlsl` and `shader-language-server-wgsl` under **Settings › Languages & Frameworks › Language Servers**, grant `process:shader-language-server`, and reload plugins. A notification offers **Retry install**, **Copy guide URL** and **Open guide** on failure.
+
 Reload the plugin in OpenIDEA under `Settings › Plugins`.
+
+## Language servers and switching
+
+Each language lists a dedicated server first and a `shader-language-server` fallback second:
+
+| Language | Preferred server | Fallback |
+| --- | --- | --- |
+| GLSL | `glsl_analyzer` | `shader-language-server-glsl` |
+| HLSL | `hlsl-lsp` | `shader-language-server-hlsl` |
+| WGSL | `wgsl-analyzer` | `shader-language-server-wgsl` |
+| Metal | `metal-analyzer` | `metal-lsp` |
+
+The first installed server runs automatically. To choose explicitly, open **Settings › Languages & Frameworks › Language Servers**; each group has one picker with **Automatic**, a specific server, or **None**. Every server command needs its `process:` permission granted. Install hints in the language definitions link to the release pages for the preferred servers.
+
+The GLSL fallback passes `--config '{"glsl":{"targetClient":"OpenGL450"}}'` to `shader-language-server`. Without it the server defaults to Vulkan semantics and reports `'non-opaque uniforms outside a block'` on ordinary uniforms such as those in the bundled `.vert` template. Switch `targetClient` to a Vulkan value in the server's startup arguments if you target Vulkan.
 
 The whole directory can also be distributed as a plugin package; `dist/plugin.wasm` is produced by `openidea-plugin build`.
 
@@ -44,13 +74,14 @@ The whole directory can also be distributed as a plugin package; `dist/plugin.wa
 ShaderLanguages/
 ├── plugin.toml              # plugin manifest
 ├── Cargo.toml               # Rust plugin crate
-├── languages/               # language definitions for the three languages
+├── languages/               # language definitions for the four languages
 ├── src/
 │   ├── lib.rs               # plugin entry point and provider registration
 │   ├── lexer.rs             # shared lexer
 │   ├── lang.rs              # keywords / types / built-ins / live templates
 │   └── features.rs          # highlighting, structure, folding, completion and diagnostics
-└── templates/               # file templates
+├── templates/               # file templates
+└── scripts/                 # one-click language server installers
 ```
 
 ## Notes

@@ -1,11 +1,13 @@
 id = "bakaxh.shader-languages"
 name = "Shader Languages"
-version = "1.1.0"
-description = "GLSL, HLSL and WGSL support for OpenIDEA: syntax highlighting, structure view, folding, completion, hover, diagnostics and templates."
+version = "1.2.0"
+description = "GLSL, HLSL, WGSL and Metal support for OpenIDEA: syntax highlighting, structure view, folding, completion, hover, diagnostics and templates."
 authors = ["kyoori小狐"]
 homepage = "https://github.com/bakaxh/shader-languages-openidea"
 license = "MIT"
-change-notes = "1.1.0 - adds optional language server support for GLSL (glsl_analyzer), HLSL (hlsl-lsp) and WGSL (wgsl-analyzer)."
+icon = "icon.svg"
+icon-dark = "icon.svg"
+change-notes = "1.2.0 - dedicated, switchable language servers for GLSL/HLSL/WGSL, Metal support, SVG file icons, and OpenGL semantics for GLSL templates."
 categories = ["languages"]
 engines.openidea = "^1.3"
 wasm = "dist/plugin.wasm"
@@ -13,11 +15,42 @@ activation = [
     "on-language:glsl",
     "on-language:hlsl",
     "on-language:wgsl",
+    "on-language:metal",
 ]
 
 [capabilities]
 required = []
-optional = []
+optional = [
+    "net:github.com",
+    "net:objects.githubusercontent.com",
+    "process:shader-language-server",
+    "process:glsl_analyzer",
+    "process:hlsl-lsp",
+    "process:wgsl-analyzer",
+    "process:metal-analyzer",
+    "process:metal-lsp",
+    "clipboard",
+]
+
+[[contributes.commands]]
+id = "install-language-server"
+title = "Shader Languages: Install Language Server"
+category = "Shader Languages"
+
+[[contributes.commands]]
+id = "copy-install-command"
+title = "Shader Languages: Copy Install Guide URL"
+category = "Shader Languages"
+
+[[contributes.commands]]
+id = "open-install-docs"
+title = "Shader Languages: Open Install Guide"
+category = "Shader Languages"
+
+[[contributes.commands]]
+id = "check-language-server"
+title = "Shader Languages: Check Language Server"
+category = "Shader Languages"
 
 [[contributes.languages]]
 path = "languages/glsl.toml"
@@ -28,9 +61,32 @@ path = "languages/hlsl.toml"
 [[contributes.languages]]
 path = "languages/wgsl.toml"
 
+[[contributes.languages]]
+path = "languages/metal.toml"
+
+[[contributes.fileIcons]]
+id = "shader-glsl"
+patterns = ["*.glsl", "*.vert", "*.frag", "*.geom", "*.tesc", "*.tese", "*.comp", "*.rgen", "*.rint", "*.rahit", "*.rchit", "*.rmiss", "*.rcall", "*.task", "*.mesh"]
+icon = "Glsl.svg"
+
+[[contributes.fileIcons]]
+id = "shader-hlsl"
+patterns = ["*.hlsl", "*.hlsli", "*.fx", "*.fxh", "*.cg", "*.cginc"]
+icon = "Hlsl.svg"
+
+[[contributes.fileIcons]]
+id = "shader-wgsl"
+patterns = ["*.wgsl", "*.wgslinc"]
+icon = "Wgsl.svg"
+
+[[contributes.fileIcons]]
+id = "shader-metal"
+patterns = ["*.metal", "*.msl"]
+icon = "metal.svg"
+
 [[contributes.providers]]
 kinds = ["completion", "definition", "hover", "diagnostics"]
-languages = ["glsl", "hlsl", "wgsl"]
+languages = ["glsl", "hlsl", "wgsl", "metal"]
 
 [[contributes.fileTemplates]]
 id = "glsl-vertex"
@@ -61,3 +117,9 @@ id = "wgsl-shader"
 name = "WGSL Shader Module"
 extension = "wgsl"
 path = "templates/wgsl-shader.wgsl"
+
+[[contributes.fileTemplates]]
+id = "metal-shader"
+name = "Metal Compute Shader"
+extension = "metal"
+path = "templates/metal-shader.metal"

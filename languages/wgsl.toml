@@ -4,9 +4,17 @@ extensions = ["wgsl", "wgslinc"]
 line-comment = "//"
 block-comment = ["/*", "*/"]
 indent = { tab-size = 4, insert-spaces = true }
-ui-mode = "C"
 
+# First available server runs; switch explicitly in Settings › Languages &
+# Frameworks › Language Servers (Automatic / wgsl-analyzer / shader-language-server-wgsl).
 [[language-servers]]
 name = "wgsl-analyzer"
 command = "wgsl-analyzer"
-install-hint = "cargo install --git https://github.com/wgsl-analyzer/wgsl-analyzer wgsl-analyzer"
+install-hint = "Download wgsl-analyzer from https://github.com/wgsl-analyzer/wgsl-analyzer/releases and put the wgsl-analyzer binary on PATH."
+
+[[language-servers]]
+name = "shader-language-server-wgsl"
+command = "shader-language-server"
+args = ["--wgsl"]
+fallback = true
+install-hint = "Run 'Shader Languages: Install Language Server' in OpenIDEA, or download v2.0.0 from https://github.com/antaalt/shader-sense/releases/tag/v2.0.0"

@@ -1,0 +1,19 @@
+id = "metal"
+name = "Metal"
+extensions = ["metal", "msl"]
+line-comment = "//"
+block-comment = ["/*", "*/"]
+indent = { tab-size = 4, insert-spaces = true }
+
+# First available server runs; switch explicitly in Settings › Languages &
+# Frameworks › Language Servers (Automatic / metal-analyzer / metal-lsp).
+[[language-servers]]
+name = "metal-analyzer"
+command = "metal-analyzer"
+install-hint = "Download metal-analyzer from https://github.com/computer-graphics-tools/metal-analyzer/releases and put the metal-analyzer binary on PATH. Diagnostics need xcrun metal (macOS) or Metal Developer Tools (Windows)."
+
+[[language-servers]]
+name = "metal-lsp"
+command = "metal-lsp"
+fallback = true
+install-hint = "Build metal-lsp from https://github.com/TimPapler/metal-lsp with 'swift build -c release' (requires Swift and Xcode), then put it on PATH."

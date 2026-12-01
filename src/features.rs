@@ -20,6 +20,34 @@ fn next_code(lexemes: &[Lexeme], i: usize) -> Option<&Lexeme> {
     lexemes[i + 1..].iter().find(|l| !l.is_trivia())
 }
 
+fn is_declared_type(lexemes: &[Lexeme], i: usize, text: &str) -> bool {
+    let Some(prev) = prev_code(lexemes, i).map(|l| l.text(text)) else {
+        return false;
+    };
+    if !matches!(
+        prev,
+        "const"
+            | "uniform"
+            | "in"
+            | "out"
+            | "inout"
+            | "let"
+            | "var"
+            | "override"
+            | "static"
+            | "varying"
+            | "attribute"
+            | "groupshared"
+            | "constant"
+            | "device"
+            | "thread"
+            | "threadgroup"
+    ) {
+        return false;
+    }
+    next_code(lexemes, i).is_some_and(|next| next.kind == Kind::Ident)
+}
+
 fn position_utf16(text: &str, offset: usize) -> Position {
     let mut line = 0u32;
     let mut character = 0u32;
@@ -111,6 +139,7 @@ pub fn highlights(language: &str, text: &str) -> Vec<Token> {
                         prev,
                         Some("struct" | "class" | "interface" | "cbuffer" | "tbuffer" | "alias")
                     )
+                    || is_declared_type(&lexemes, i, text)
                 {
                     Highlight::Type
                 } else if lang.builtins().contains(&word) {
@@ -129,7 +158,7 @@ pub fn highlights(language: &str, text: &str) -> Vec<Token> {
                 {
                     Highlight::Constant
                 } else {
-                    continue;
+                    Highlight::Variable
                 }
             }
         };
@@ -441,7 +470,7 @@ pub fn folding(language: &str, text: &str) -> Vec<Fold> {
     for (n, line) in text.lines().enumerate() {
         let t = line.trim_start();
         let directive = match lang {
-            Lang::Glsl | Lang::Hlsl => t.starts_with('#'),
+            Lang::Glsl | Lang::Hlsl | Lang::Metal => t.starts_with('#'),
             Lang::Wgsl => {
                 t.starts_with("enable ")
                     || t.starts_with("requires ")
@@ -715,5 +744,119 @@ fn vs_main(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
         let text = "vec4 shade(vec3 n)";
         let at = text.find("shade").unwrap() + 2;
         assert_eq!(word_at(text, at), "shade");
+    }
+
+    const METAL: &str = r#"#include <metal_stdlib>
+using namespace metal;
+
+struct Params {
+    float4 color;
+};
+
+kernel void add_kernel(uint2 gid [[thread_position_in_grid]], constant Params& params [[buffer(0)]]) {
+    float3 n = normalize(float3(gid.x, gid.y, 1.0f));
+}
+"#;
+
+    #[test]
+    fn metal_language_features() {
+        let tokens = highlights("metal", METAL);
+        let kind_at = |needle: &str| {
+            let at = METAL.find(needle).unwrap();
+            tokens.iter().find(|t| t.range.start == at).map(|t| t.kind)
+        };
+        assert_eq!(kind_at("kernel"), Some(Highlight::Keyword));
+        assert_eq!(kind_at("float3"), Some(Highlight::Type));
+        assert_eq!(kind_at("normalize"), Some(Highlight::Builtin));
+        assert_eq!(
+            kind_at("thread_position_in_grid"),
+            Some(Highlight::Builtin)
+        );
+
+        let symbols = outline("metal", METAL);
+        let names: Vec<&str> = symbols.iter().map(|s| s.name.as_str()).collect();
+        assert!(names.contains(&"Params"), "{names:?}");
+        assert!(names.contains(&"add_kernel"), "{names:?}");
+        assert!(completion("metal", METAL, "").iter().any(|i| i.label == "kernel" && i.snippet));
+    }
+
+    #[test]
+    fn repeated_hlsl_declarations_keep_token_kinds() {
+        let src = "\
+const float3 N = normalize(input.worldNormal);
+const float3 L = normalize(g_SunDirection.xyz);
+const float3 V = normalize(g_CameraPosition.xyz - input.worldPosition);
+const float3 albedo = input.vertexColor * g_Color.rgb;
+";
+        let tokens = highlights("hlsl", src);
+        for needle in ["float3", "normalize"] {
+            let mut at = 0;
+            let mut seen = 0;
+            while let Some(found) = src[at..].find(needle) {
+                let start = at + found;
+                let kind = tokens
+                    .iter()
+                    .find(|t| t.range.start == start)
+                    .map(|t| t.kind);
+                let expected = if needle == "float3" {
+                    Highlight::Type
+                } else {
+                    Highlight::Builtin
+                };
+                assert_eq!(kind, Some(expected), "{needle} at {start}");
+                seen += 1;
+                at = start + needle.len();
+            }
+            let expected_count = if needle == "float3" { 4 } else { 3 };
+            assert_eq!(seen, expected_count, "{needle} count");
+        }
+
+        let kind_at = |needle: &str| {
+            let at = src.find(needle).unwrap();
+            tokens.iter().find(|t| t.range.start == at).map(|t| t.kind)
+        };
+        assert_eq!(kind_at("input"), Some(Highlight::Variable));
+        assert_eq!(kind_at("g_SunDirection"), Some(Highlight::Variable));
+        assert_eq!(kind_at("g_Color"), Some(Highlight::Variable));
+        assert_eq!(kind_at("worldNormal"), Some(Highlight::Property));
+    }
+
+    #[test]
+    fn user_hlsl_snippet_keeps_all_token_kinds() {
+        let src = "\
+const float3 N = normalize(input.worldNormal);
+    const float3 L = normalize(g_SunDirection.xyz);
+    const float3 V = normalize(g_CameraPosition.xyz - input.worldPosition);
+    const float3 albedo = input.vertexColor * g_Color.rgb;
+
+    const float mode = g_Params.x;
+    const float gridDensity = g_Params.y;
+    const float specularStrength = g_Params.z;
+    const float emissiveStrength = g_Params.w;
+";
+        let tokens = highlights("hlsl", src);
+        let kind_at = |needle: &str, nth: usize| {
+            let mut at = 0;
+            for _ in 0..nth {
+                at += src[at..].find(needle).unwrap() + needle.len();
+            }
+            let start = at + src[at..].find(needle).unwrap();
+            tokens
+                .iter()
+                .find(|t| t.range.start == start)
+                .map(|t| t.kind)
+        };
+        for i in 0..4 {
+            assert_eq!(kind_at("float3", i), Some(Highlight::Type), "float3 #{i}");
+        }
+        for i in 0..3 {
+            assert_eq!(
+                kind_at("normalize", i),
+                Some(Highlight::Builtin),
+                "normalize #{i}"
+            );
+        }
+        assert_eq!(kind_at("specularStrength", 0), Some(Highlight::Variable));
+        assert_eq!(kind_at("g_Params", 2), Some(Highlight::Variable));
     }
 }

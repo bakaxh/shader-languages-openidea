@@ -5,6 +5,7 @@ pub enum Lang {
     Glsl,
     Hlsl,
     Wgsl,
+    Metal,
 }
 
 impl Lang {
@@ -12,6 +13,7 @@ impl Lang {
         match id {
             "hlsl" => Self::Hlsl,
             "wgsl" => Self::Wgsl,
+            "metal" => Self::Metal,
             _ => Self::Glsl,
         }
     }
@@ -21,6 +23,7 @@ impl Lang {
             Self::Glsl => GLSL_KEYWORDS,
             Self::Hlsl => HLSL_KEYWORDS,
             Self::Wgsl => WGSL_KEYWORDS,
+            Self::Metal => METAL_KEYWORDS,
         }
     }
 
@@ -29,6 +32,7 @@ impl Lang {
             Self::Glsl => GLSL_TYPES,
             Self::Hlsl => HLSL_TYPES,
             Self::Wgsl => WGSL_TYPES,
+            Self::Metal => METAL_TYPES,
         }
     }
 
@@ -37,6 +41,7 @@ impl Lang {
             Self::Glsl => GLSL_BUILTINS,
             Self::Hlsl => HLSL_BUILTINS,
             Self::Wgsl => WGSL_BUILTINS,
+            Self::Metal => METAL_BUILTINS,
         }
     }
 
@@ -49,6 +54,7 @@ impl Lang {
             Self::Glsl => "GLSL",
             Self::Hlsl => "HLSL",
             Self::Wgsl => "WGSL",
+            Self::Metal => "Metal",
         }
     }
 }
@@ -145,6 +151,50 @@ const WGSL_BUILTINS: &[&str] = &[
     "reverseBits", "textureSample", "textureSampleLevel", "textureSampleCompare", "textureLoad",
     "textureStore", "textureDimensions", "textureSize", "workgroupBarrier", "storageBarrier",
     "dpdx", "dpdy", "fwidth",
+];
+
+const METAL_KEYWORDS: &[&str] = &[
+    "kernel", "vertex", "fragment", "constant", "device", "thread", "threadgroup", "uniform",
+    "in", "out", "inout", "struct", "class", "union", "enum", "typedef", "using", "namespace",
+    "template", "typename", "constexpr", "static", "inline", "extern", "volatile", "const",
+    "void", "return", "break", "continue", "do", "for", "while", "if", "else", "switch", "case",
+    "default", "discard_fragment", "alignas", "alignof", "sizeof", "true", "false", "nullptr",
+    "this", "new", "delete", "operator", "public", "private", "protected", "virtual", "override",
+    "final", "friend", "explicit", "auto", "decltype", "static_cast", "reinterpret_cast",
+    "const_cast", "packed", "precise", "sample",
+];
+
+const METAL_TYPES: &[&str] = &[
+    "bool", "char", "short", "int", "long", "uchar", "ushort", "uint", "ulong", "half", "float",
+    "double", "size_t", "ptrdiff_t", "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t",
+    "uint32_t", "int64_t", "uint64_t", "float2", "float3", "float4", "float2x2", "float3x3",
+    "float4x4", "half2", "half3", "half4", "half2x2", "half3x3", "half4x4", "int2", "int3",
+    "int4", "uint2", "uint3", "uint4", "bool2", "bool3", "bool4", "vector_float2",
+    "vector_float3", "vector_float4", "vector_half2", "vector_half3", "vector_half4",
+    "vector_int2", "vector_int3", "vector_int4", "vector_uint2", "vector_uint3", "vector_uint4",
+    "matrix_float2x2", "matrix_float3x3", "matrix_float4x4", "matrix_half3x3", "matrix_half4x4",
+    "texture1d", "texture2d", "texture3d", "texturecube", "texture2d_array", "texturecube_array",
+    "texture2d_ms", "texture2d_ms_array", "depth2d", "depthcube", "depth2d_array", "sampler",
+    "sampler2d", "samplercube", "sampler2d_array", "atomic_int", "atomic_uint", "atomic_ulong",
+    "atomic_long", "ray_data",
+];
+
+const METAL_BUILTINS: &[&str] = &[
+    "thread_position_in_grid", "thread_position_in_threadgroup", "thread_index_in_threadgroup",
+    "threadgroup_position_in_grid", "threadgroups_per_grid", "threads_per_threadgroup",
+    "thread_index_in_simdgroup", "simdgroup_index_in_threadgroup", "vertex_id", "instance_id",
+    "primitive_id", "patch_id", "point_coord", "front_facing", "fragment_coord", "sample_id",
+    "sample_position_in_pixel", "position", "color", "colour", "make_float2", "make_float3",
+    "make_float4", "make_int2", "make_int3", "make_int4", "make_uint2", "make_uint3", "make_uint4",
+    "make_half2", "make_half3", "make_half4", "radians", "degrees", "sin", "cos", "tan", "asin",
+    "acos", "atan", "atan2", "sinh", "cosh", "tanh", "pow", "exp", "log", "exp2", "log2", "sqrt",
+    "rsqrt", "inversesqrt", "abs", "sign", "floor", "ceil", "trunc", "round", "fract", "fmod",
+    "modf", "min", "max", "clamp", "mix", "step", "smoothstep", "length", "distance", "dot",
+    "cross", "normalize", "faceforward", "reflect", "refract", "transpose", "determinant",
+    "inverse", "all", "any", "select", "bitcast", "count_leading_zeros", "count_trailing_zeros",
+    "popcount", "atomic_load", "atomic_store", "atomic_add", "atomic_sub", "atomic_min",
+    "atomic_max", "atomic_exch", "atomic_compare_exchange", "barrier", "simd_barrier",
+    "threadgroup_barrier", "memory_barrier", "sample", "read", "write", "gather", "load",
 ];
 
 pub struct Snippet {
@@ -257,11 +307,55 @@ const WGSL_SNIPPETS: &[Snippet] = &[
     },
 ];
 
+const METAL_SNIPPETS: &[Snippet] = &[
+    Snippet {
+        label: "kernel",
+        insert: "kernel void ${1:kernel_main}(uint2 gid [[thread_position_in_grid]]) {\n    $0\n}",
+        detail: "Metal compute kernel",
+    },
+    Snippet {
+        label: "vertex",
+        insert: "vertex ${1:float4} ${2:vertex_main}(uint vid [[vertex_id]]) {\n    $0\n    return float4(0.0);\n}",
+        detail: "Metal vertex function",
+    },
+    Snippet {
+        label: "fragment",
+        insert: "fragment ${1:float4} ${2:fragment_main}(float4 color [[color(0)]]) {\n    $0\n    return color;\n}",
+        detail: "Metal fragment function",
+    },
+    Snippet {
+        label: "mstruct",
+        insert: "struct ${1:Uniforms} {\n    ${2:float4} ${3:color};\n};\n$0",
+        detail: "Metal struct",
+    },
+    Snippet {
+        label: "mbuffer",
+        insert: "constant ${1:Uniforms}& ${2:uniforms} [[buffer(${3:0})]];\n$0",
+        detail: "Metal constant buffer binding",
+    },
+    Snippet {
+        label: "mtexture",
+        insert: "texture2d<float, access::sample> ${1:tex} [[texture(${2:0})]];\n$0",
+        detail: "Metal texture binding",
+    },
+    Snippet {
+        label: "msampler",
+        insert: "constexpr sampler ${1:samp}(coord::normalized, address::repeat, filter::linear);\n$0",
+        detail: "Metal sampler",
+    },
+    Snippet {
+        label: "mloop",
+        insert: "for (uint ${1:i} = 0u; ${1:i} < ${2:count}; ++${1:i}) {\n    $0\n}",
+        detail: "Metal for loop",
+    },
+];
+
 pub fn snippets(lang: Lang) -> &'static [Snippet] {
     match lang {
         Lang::Glsl => GLSL_SNIPPETS,
         Lang::Hlsl => HLSL_SNIPPETS,
         Lang::Wgsl => WGSL_SNIPPETS,
+        Lang::Metal => METAL_SNIPPETS,
     }
 }
 
@@ -297,6 +391,13 @@ pub fn doc(lang: Lang, word: &str) -> Option<String> {
         "clamp" => Some("`clamp()` — constrains a value to a range.".into()),
         "smoothstep" => Some("`smoothstep()` — Hermite interpolation between two edges.".into()),
         "texture" | "textureSample" => Some(format!("`{word}()` — samples a texture.")),
+        "kernel" => Some("`kernel` — Metal compute function entry point.".into()),
+        "vertex" => Some("`vertex` — Metal vertex function entry point.".into()),
+        "fragment" => Some("`fragment` — Metal fragment function entry point.".into()),
+        "constant" => Some("`constant` — Metal read-only device memory address space.".into()),
+        "thread_position_in_grid" => {
+            Some("`thread_position_in_grid` — current thread coordinates in the grid.".into())
+        }
         _ => None,
     };
     if common.is_some() {
@@ -321,7 +422,7 @@ mod tests {
 
     #[test]
     fn every_lang_has_data() {
-        for lang in [Lang::Glsl, Lang::Hlsl, Lang::Wgsl] {
+        for lang in [Lang::Glsl, Lang::Hlsl, Lang::Wgsl, Lang::Metal] {
             assert!(!lang.keywords().is_empty());
             assert!(!lang.types().is_empty());
             assert!(!lang.builtins().is_empty());
@@ -334,6 +435,7 @@ mod tests {
         assert_eq!(Lang::from_id("glsl"), Lang::Glsl);
         assert_eq!(Lang::from_id("hlsl"), Lang::Hlsl);
         assert_eq!(Lang::from_id("wgsl"), Lang::Wgsl);
+        assert_eq!(Lang::from_id("metal"), Lang::Metal);
         assert_eq!(Lang::from_id("unknown"), Lang::Glsl);
     }
 }

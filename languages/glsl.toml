@@ -22,9 +22,20 @@ extensions = [
 line-comment = "//"
 block-comment = ["/*", "*/"]
 indent = { tab-size = 4, insert-spaces = true }
-ui-mode = "C"
 
+# First available server runs. In Settings › Languages & Frameworks ›
+# Language Servers you can pick one explicitly or keep Automatic.
 [[language-servers]]
 name = "glsl-analyzer"
 command = "glsl_analyzer"
-install-hint = "Install glsl_analyzer from https://github.com/nolanderc/glsl_analyzer/releases and put it on PATH"
+install-hint = "Download glsl_analyzer v1.7.1 from https://github.com/nolanderc/glsl_analyzer/releases/tag/v1.7.1 and put the glsl_analyzer binary on PATH."
+
+[[language-servers]]
+name = "shader-language-server-glsl"
+command = "shader-language-server"
+# targetClient defaults to Vulkan1_3, which rejects ordinary uniforms outside
+# a block (the error 'non-opaque uniforms outside a block'). The bundled
+# templates are OpenGL GLSL, so use OpenGL450 semantics by default.
+args = ["--glsl", "--config", "{\"glsl\":{\"targetClient\":\"OpenGL450\"}}"]
+fallback = true
+install-hint = "Run 'Shader Languages: Install Language Server' in OpenIDEA, or download v2.0.0 from https://github.com/antaalt/shader-sense/releases/tag/v2.0.0"

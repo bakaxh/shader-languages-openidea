@@ -4,9 +4,17 @@ extensions = ["hlsl", "hlsli", "fx", "fxh", "cg", "cginc"]
 line-comment = "//"
 block-comment = ["/*", "*/"]
 indent = { tab-size = 4, insert-spaces = true }
-ui-mode = "C"
 
+# First available server runs; switch explicitly in Settings › Languages &
+# Frameworks › Language Servers (Automatic / hlsl-lsp / shader-language-server-hlsl).
 [[language-servers]]
 name = "hlsl-lsp"
 command = "hlsl-lsp"
-install-hint = "Install hlsl-lsp from https://github.com/KStocky/HLSL-LSP/releases (requires DXC) and put it on PATH"
+install-hint = "Download hlsl-lsp from https://github.com/KStocky/HLSL-LSP/releases (Linux server archive or the Windows VSIX bundle) and put hlsl-lsp on PATH."
+
+[[language-servers]]
+name = "shader-language-server-hlsl"
+command = "shader-language-server"
+args = ["--hlsl"]
+fallback = true
+install-hint = "Run 'Shader Languages: Install Language Server' in OpenIDEA, or download v2.0.0 from https://github.com/antaalt/shader-sense/releases/tag/v2.0.0"
